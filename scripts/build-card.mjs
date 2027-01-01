@@ -53,9 +53,8 @@ const FOCUS = [
 // listed here appears below them with its GitHub description, so new work shows up by itself.
 const PROJECTS = {
   NoeticEngine: 'standalone 3D editor and renderer, with Blender tools',
-  'bulkseq-studio': 'bulk RNA-seq and microarray analysis on the desktop',
-  litehouse: 'literature search and evidence reports in the browser',
-  arf: 'linked Markdown notes for research and writing',
+  BulkSeqStudio: 'bulk RNA-seq and microarray analysis on the desktop',
+  Arf: 'linked Markdown notes for research and writing',
 };
 const UNLISTED = ['degerlendirici', 'optisyen', 'migrator']; // public, but kept out of listings
 const NEW_DAYS = 60;

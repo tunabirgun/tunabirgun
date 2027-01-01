@@ -57,7 +57,7 @@ const PROJECTS = {
   Omicau: 'multi-omics checks and what each assay adds to a model',
   Arf: 'linked Markdown notes for research and writing',
 };
-const UNLISTED = ['degerlendirici', 'optisyen', 'migrator']; // public, but kept out of listings
+const UNLISTED = ['degerlendirici', 'optisyen', 'migrator', 'gnome-desktop-control']; // public, but kept out of listings
 const NEW_DAYS = 60;
 const NEW_MAX = 1;
 const CONTACT = [

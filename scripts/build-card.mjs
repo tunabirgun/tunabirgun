@@ -54,6 +54,7 @@ const FOCUS = [
 const PROJECTS = {
   NoeticEngine: 'standalone 3D editor and renderer, with Blender tools',
   BulkSeqStudio: 'bulk RNA-seq and microarray analysis on the desktop',
+  Omicau: 'multi-omics checks and what each assay adds to a model',
   Arf: 'linked Markdown notes for research and writing',
 };
 const UNLISTED = ['degerlendirici', 'optisyen', 'migrator']; // public, but kept out of listings
@@ -160,7 +161,7 @@ function projectList(repos) {
   const byName = new Map(repos.map((r) => [r.name.toLowerCase(), r]));
   const listed = Object.entries(PROJECTS).flatMap(([name, about]) => {
     const repo = byName.get(name.toLowerCase());
-    return repo && !repo.archived ? [{ name: repo.name, about, pushed: repo.pushed_at.slice(0, 7) }] : [];
+    return repo && !repo.archived ? [{ name, about, pushed: repo.pushed_at.slice(0, 7) }] : [];
   });
   const known = new Set([USER, ...UNLISTED, ...Object.keys(PROJECTS)].map((n) => n.toLowerCase()));
   const since = Date.now() - NEW_DAYS * 864e5;

@@ -54,15 +54,12 @@ const FOCUS = [
 const PROJECTS = {
   NoeticEngine: 'standalone 3D editor and renderer, with Blender tools',
   'bulkseq-studio': 'bulk RNA-seq and microarray analysis on the desktop',
-  TEagle: 'transposable-element analysis and PCR assay planning',
-  omicau: 'multi-omics input audits and assay contribution',
   litehouse: 'literature search and evidence reports in the browser',
   arf: 'linked Markdown notes for research and writing',
-  migrator: 'moves memory and sessions between AI assistants',
 };
-const UNLISTED = ['degerlendirici', 'optisyen']; // public, but kept out of listings
+const UNLISTED = ['degerlendirici', 'optisyen', 'migrator']; // public, but kept out of listings
 const NEW_DAYS = 60;
-const NEW_MAX = 2;
+const NEW_MAX = 1;
 const CONTACT = [
   ['web', 'tunabirgun.com'],
   ['mail', 'tunabirgun@gmail.com'],

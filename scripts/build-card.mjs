@@ -46,8 +46,23 @@ const FOCUS = [
   ['omics', 'bulk & single-cell transcriptomics, genomic variants, TEs, interactomes'],
   ['organisms', 'yeasts, filamentous fungi, crops'],
   ['software', 'reproducible, local-first scientific tools'],
+  ['graphics', '3D modeling, animation and rendering in Rust'],
   ['writing', 'epistemology, method of science'],
 ];
+// Shown in this order. A public repository created in the last NEW_DAYS that is not
+// listed here appears below them with its GitHub description, so new work shows up by itself.
+const PROJECTS = {
+  NoeticEngine: 'standalone 3D editor and renderer, with Blender tools',
+  'bulkseq-studio': 'bulk RNA-seq and microarray analysis on the desktop',
+  TEagle: 'transposable-element analysis and PCR assay planning',
+  omicau: 'multi-omics input audits and assay contribution',
+  litehouse: 'literature search and evidence reports in the browser',
+  arf: 'linked Markdown notes for research and writing',
+  migrator: 'moves memory and sessions between AI assistants',
+};
+const UNLISTED = ['degerlendirici', 'optisyen']; // public, but kept out of listings
+const NEW_DAYS = 60;
+const NEW_MAX = 2;
 const CONTACT = [
   ['web', 'tunabirgun.com'],
   ['mail', 'tunabirgun@gmail.com'],
@@ -69,6 +84,7 @@ const TOOLS = {
   apps: {
     Tauri: ['tauri', '@tauri-apps/api'], 'Qt/PySide6': ['pyside6'], Svelte: ['svelte'], React: ['react'],
     Vite: ['vite'], FastAPI: ['fastapi'], WebLLM: ['@mlc-ai/web-llm'], 'Transformers.js': ['@huggingface/transformers'],
+    wgpu: ['wgpu', 'eframe'], Blender: ['blender'],
   },
   infra: {
     'GitHub Actions': ['github-actions'], conda: ['conda'], renv: ['renv'], Docker: ['docker'],
@@ -138,10 +154,27 @@ const fileMarkers = (path) =>
   [
     [/(^|\/)Snakefile$|\.smk$/, 'snakemake'],
     [/(^|\/)Dockerfile$/, 'docker'],
+    [/(^|\/)blender_manifest\.toml$/, 'blender'],
     [/^\.github\/workflows\/.+\.ya?ml$/, 'github-actions'],
   ].filter(([re]) => re.test(path)).map(([, n]) => n);
 
 const MANIFEST = /(^|\/)(package\.json|pyproject\.toml|setup\.cfg|requirements[^/]*\.txt|environment[^/]*\.ya?ml|renv\.lock|Cargo\.toml)$/;
+
+function projectList(repos) {
+  const byName = new Map(repos.map((r) => [r.name.toLowerCase(), r]));
+  const listed = Object.entries(PROJECTS).flatMap(([name, about]) => {
+    const repo = byName.get(name.toLowerCase());
+    return repo && !repo.archived ? [{ name: repo.name, about, pushed: repo.pushed_at.slice(0, 7) }] : [];
+  });
+  const known = new Set([USER, ...UNLISTED, ...Object.keys(PROJECTS)].map((n) => n.toLowerCase()));
+  const since = Date.now() - NEW_DAYS * 864e5;
+  const fresh = repos
+    .filter((r) => !known.has(r.name.toLowerCase()) && !r.archived && r.description && Date.parse(r.created_at) > since)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .slice(0, NEW_MAX)
+    .map((r) => ({ name: r.name, about: r.description, pushed: r.pushed_at.slice(0, 7) }));
+  return [...listed, ...fresh];
+}
 
 async function collect() {
   const user = await gh(`users/${USER}`);
@@ -192,6 +225,7 @@ async function collect() {
     contributions: await contributionsLastYear(),
     code,
     tools,
+    projects: projectList(repos),
     ...totals,
   };
 }
@@ -200,6 +234,7 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 const len = (s) => [...s].length;
 const fmt = (n) => n.toLocaleString('en-US');
 const pad = (s, n) => s + ' '.repeat(Math.max(1, n - len(s)));
+const clip = (s, n) => (len(s) <= n ? s : `${[...s].slice(0, n - 1).join('').trimEnd()}…`);
 const width = (segs) => segs.reduce((t, [s]) => t + len(s), 0);
 
 const PROMPT = [[USER, 'w'], ['@github', 'm'], [':', 'g'], ['~', 'm'], ['$ ', 'w']];
@@ -225,6 +260,15 @@ function session(s) {
 
   rows.push(BLANK, cmd('cat focus.txt'));
   for (const [k, v] of FOCUS) rows.push(out([pad(k, K), 'm'], [v, 'f']));
+
+  if (s.projects.length) {
+    const nameW = Math.max(...s.projects.map((p) => len(p.name))) + 2;
+    const aboutW = COLS - nameW - 9; // two spaces and YYYY-MM
+    rows.push(BLANK, cmd('ls ~/projects'));
+    for (const p of s.projects) {
+      rows.push(out([pad(p.name, nameW), 'w'], [clip(p.about, aboutW).padEnd(aboutW), 'f'], [`  ${p.pushed}`, 'g']));
+    }
+  }
 
   rows.push(BLANK, cmd('ls ~/tools'));
   for (const [dir, labels] of Object.entries(s.tools)) {
